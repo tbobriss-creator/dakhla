@@ -1,0 +1,385 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', 'Cairo', system-ui, -apple-system, sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: #030718;
+    color: #ffffff;
+  }
+
+  html[dir="rtl"] {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4,
+  html[dir="rtl"] .font-display {
+    font-family: 'Cairo', 'Outfit', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.text-dd-gradient {
+  background: linear-gradient(90deg, #c084fc 0%, #6366f1 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(99, 102, 241, 0.35));
+}
+
+.dd-cinema-text-shadow {
+  text-shadow:
+    0 4px 14px rgba(2, 6, 23, 0.9),
+    0 14px 36px rgba(2, 6, 23, 0.85),
+    0 0 28px rgba(56, 189, 248, 0.18);
+}
+
+/* 3D Sculpted Primary Bevel Button */
+.bg-dd-btn {
+  background: linear-gradient(135deg, #9333ea 0%, #6366f1 48%, #0ea5e9 100%);
+  border: 1px solid rgba(196, 181, 253, 0.42);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -3.5px 0 rgba(15, 23, 66, 0.65),
+    0 18px 36px -8px rgba(109, 40, 217, 0.72),
+    0 10px 22px -4px rgba(2, 6, 23, 0.92),
+    0 0 24px rgba(56, 189, 248, 0.35);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, filter 220ms ease;
+}
+
+.bg-dd-btn:hover {
+  background: linear-gradient(135deg, #a855f7 0%, #6d5dfc 48%, #38bdf8 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3.5px 0 rgba(15, 23, 66, 0.55),
+    0 24px 44px -6px rgba(139, 92, 246, 0.85),
+    0 14px 28px -4px rgba(2, 6, 23, 0.95),
+    0 0 34px rgba(56, 189, 248, 0.58);
+}
+
+.bg-dd-btn:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(15, 23, 66, 0.7),
+    0 8px 18px -4px rgba(109, 40, 217, 0.65);
+}
+
+/* 3D Sculpted Light Bevel Button */
+.dd-btn-3d-light {
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -3.5px 0 rgba(148, 163, 184, 0.55),
+    0 18px 38px -6px rgba(56, 189, 248, 0.48),
+    0 12px 26px -4px rgba(2, 6, 23, 0.9);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+}
+
+.dd-btn-3d-light:hover {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -3.5px 0 rgba(56, 189, 248, 0.45),
+    0 24px 48px -4px rgba(56, 189, 248, 0.7),
+    0 14px 30px -4px rgba(2, 6, 23, 0.95);
+}
+
+.dd-btn-3d-light:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+/* 3D Sculpted Dark Glass Button */
+.dd-btn-3d-glass {
+  background: linear-gradient(180deg, rgba(20, 38, 98, 0.92) 0%, rgba(7, 15, 48, 0.98) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(2, 6, 23, 0.8),
+    0 12px 26px -6px rgba(2, 6, 23, 0.92),
+    0 0 18px rgba(56, 189, 248, 0.16);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, border-color 200ms ease;
+}
+
+.dd-btn-3d-glass:hover {
+  border-color: rgba(56, 189, 248, 0.78);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(2, 6, 23, 0.75),
+    0 16px 34px -4px rgba(2, 6, 23, 0.96),
+    0 0 24px rgba(56, 189, 248, 0.38);
+}
+
+.dd-btn-3d-glass:active {
+  transform: translateY(1.5px) scale(0.98);
+}
+
+/* 3D Volumetric Card Depth + Floor Shadows */
+.dd-card {
+  background: linear-gradient(168deg, rgba(16, 32, 88, 0.72) 0%, rgba(6, 13, 40, 0.92) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.26);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(2, 6, 23, 0.7),
+    0 22px 46px -14px rgba(0, 0, 0, 0.95),
+    0 10px 26px -10px rgba(30, 58, 138, 0.45);
+  backdrop-filter: blur(14px);
+}
+
+.dd-card:hover {
+  border-color: rgba(56, 189, 248, 0.62);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -2px 0 rgba(2, 6, 23, 0.75),
+    0 28px 58px -12px rgba(0, 0, 0, 0.98),
+    0 14px 36px -8px rgba(124, 58, 237, 0.48),
+    0 0 28px rgba(56, 189, 248, 0.24);
+}
+
+.dd-card-featured {
+  background: linear-gradient(158deg, rgba(88, 28, 165, 0.56) 0%, rgba(13, 22, 68, 0.94) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.68);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(15, 23, 66, 0.75),
+    0 26px 56px -12px rgba(0, 0, 0, 0.96),
+    0 0 42px rgba(139, 92, 246, 0.42);
+}
+
+/* 3D Sculpted Icon Plinth Pedestal */
+.dd-icon-plinth {
+  background: linear-gradient(160deg, rgba(24, 46, 118, 0.85) 0%, rgba(7, 14, 44, 0.96) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(2, 6, 23, 0.85),
+    0 14px 28px -6px rgba(0, 0, 0, 0.92),
+    0 0 24px rgba(56, 189, 248, 0.26);
+}
+
+/* Deep layered cosmic background matching screenshot horizon & light waves */
+.dd-cosmic-bg {
+  background-color: #030718;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 18% 12%, rgba(88, 28, 135, 0.34) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 55% at 84% 18%, rgba(29, 78, 216, 0.34) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 45% at 50% 52%, rgba(30, 58, 138, 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 15% 92%, rgba(124, 58, 237, 0.26) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 40% at 85% 92%, rgba(14, 165, 233, 0.24) 0%, transparent 65%);
+}
+
+/* Cinematic perimeter vignette for depth & film framing */
+.dd-cinema-vignette {
+  background: radial-gradient(
+    ellipse 88% 82% at 50% 45%,
+    transparent 48%,
+    rgba(2, 5, 18, 0.42) 82%,
+    rgba(1, 3, 12, 0.78) 100%
+  );
+}
+
+/* Subtle digital dot-matrix particle shimmer overlay */
+.dd-particle-grid {
+  background-image: radial-gradient(rgba(125, 211, 252, 0.18) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 15%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, black 15%, transparent 80%);
+}
+
+/* Seamless radial mask for hero coastal backdrop so no rectangular edges ever show */
+.dd-hero-image-mask {
+  mask-image: radial-gradient(ellipse 76% 78% at 62% 48%, rgba(0, 0, 0, 0.95) 20%, rgba(0, 0, 0, 0.45) 55%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 78% at 62% 48%, rgba(0, 0, 0, 0.95) 20%, rgba(0, 0, 0, 0.45) 55%, transparent 82%);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translate3d(0px, 0px, 28px) rotate(-10deg); }
+  50% { transform: translate3d(0px, -10px, 38px) rotate(-4deg); }
+}
+
+@keyframes floatReverse {
+  0%, 100% { transform: translate3d(0px, 0px, 24px) rotate(6deg); }
+  50% { transform: translate3d(0px, 9px, 34px) rotate(12deg); }
+}
+
+@keyframes orbitPulse3d {
+  0%, 100% { transform: translate3d(0px, 0px, 32px) scale(1); }
+  50% { transform: translate3d(4px, -9px, 44px) scale(1.06); }
+}
+
+@keyframes holoSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  100% { transform: translateX(240%) skewX(-22deg); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.2s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 6.2s ease-in-out infinite;
+}
+
+.animate-orbit-3d {
+  animation: orbitPulse3d 4.8s ease-in-out infinite;
+}
+
+.dd-holo-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.16) 45%,
+    rgba(192, 132, 252, 0.22) 55%,
+    transparent 100%
+  );
+  animation: holoSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.dd-3d-stage {
+  perspective: 1100px;
+}
+
+.dd-3d-card {
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.dd-3d-card:hover {
+  transform: perspective(900px) rotateX(4deg) rotateY(-4deg) translateY(-5px);
+}
+
+.dd-3d-pop {
+  transform: translateZ(24px);
+}
+
+@keyframes cinematicSpin3D {
+  0% {
+    transform: perspective(900px) rotateY(-540deg) scale(0.35);
+    opacity: 0;
+  }
+  45% {
+    transform: perspective(900px) rotateY(-40deg) scale(1.12);
+    opacity: 1;
+  }
+  75% {
+    transform: perspective(900px) rotateY(15deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(900px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes floatWa {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-7px) scale(1.04); }
+}
+
+@keyframes waRingPulse {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  75%, 100% { transform: scale(1.55); opacity: 0; }
+}
+
+@keyframes introRaySweep {
+  0% { transform: translateX(-120%) skewX(-24deg); opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes prismRotate {
+  0% { transform: rotate(0deg) scale(1.25); }
+  100% { transform: rotate(360deg) scale(1.25); }
+}
+
+@keyframes btn3dRipple {
+  0% { transform: scale(0.92); opacity: 0.95; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
+@keyframes fusionRingFlash {
+  0% { transform: scale(0.75); opacity: 0.95; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes logoNameReveal {
+  0% { opacity: 0; transform: translateY(10px) scale(0.86); filter: blur(4px); }
+  55% { opacity: 1; transform: translateY(0) scale(1.06); filter: blur(0px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+}
+
+.animate-cinematic-logo {
+  animation: cinematicSpin3D 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-intro-sweep {
+  animation: introRaySweep 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+.animate-prism-spin {
+  animation: prismRotate 6s linear infinite;
+}
+
+.animate-btn-3d-ripple {
+  animation: btn3dRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fusion-ring {
+  animation: fusionRingFlash 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-logo-name-reveal {
+  animation: logoNameReveal 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 8s linear infinite;
+}
+
+.animate-float-wa {
+  animation: floatWa 3.2s ease-in-out infinite;
+}
+
+.animate-wa-ring {
+  animation: waRingPulse 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-orbit-3d,
+  .animate-cinematic-logo,
+  .animate-intro-sweep,
+  .animate-prism-spin,
+  .animate-btn-3d-ripple,
+  .animate-spin-slow,
+  .animate-float-wa,
+  .animate-wa-ring,
+  .dd-holo-sweep::after {
+    animation: none;
+  }
+  .dd-3d-card:hover {
+    transform: translateY(-3px);
+  }
+}

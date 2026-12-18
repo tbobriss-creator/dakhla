@@ -1,0 +1,8 @@
+{
+  "name": "DAKHLA DIGITAL",
+  "description": "Agence digitale à Dakhla, Maroc — Création de logos, sites web, boutiques en ligne, applications mobiles, design Instagram, vidéos publicitaires et gestion de pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
