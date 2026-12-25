@@ -65,6 +65,24 @@ export default function App() {
     }
   }, [activePage]);
 
+  useEffect(() => {
+    const handleWhatsAppClick = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      const anchor = target?.closest?.(
+        'a[href*="wa.me"], a[href*="whatsapp.com"]'
+      ) as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const fbq = (window as Window & { fbq?: (...args: unknown[]) => void }).fbq;
+      if (typeof fbq === 'function') {
+        fbq('track', 'Contact');
+      }
+    };
+    document.addEventListener('click', handleWhatsAppClick, { capture: true });
+    return () => {
+      document.removeEventListener('click', handleWhatsAppClick, { capture: true });
+    };
+  }, []);
+
   const handleNavigate = (
     page: PageId,
     options?: { filter?: string; serviceName?: string }
