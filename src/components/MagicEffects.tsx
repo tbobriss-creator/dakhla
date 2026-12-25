@@ -30,11 +30,6 @@ export const InteractiveCosmicStarfield: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -42,30 +37,33 @@ export const InteractiveCosmicStarfield: React.FC = () => {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    window.addEventListener('resize', resize);
 
-    const starPalette = ['#7dd3fc', '#c4b5fd', '#e0f2fe', '#f0abfc', '#93c5fd'];
-    const starCount = width < 640 ? 45 : 78;
+    const starPalette = ['#7dd3fc', '#c4b5fd', '#ffffff', '#f0abfc', '#67e8f9', '#93c5fd'];
+    const starCount = width < 640 ? 95 : 220;
     const stars: SkyStar[] = Array.from({ length: starCount }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.18,
-      vy: (Math.random() - 0.5) * 0.14,
-      r: 0.9 + Math.random() * 1.6,
+      vx: (Math.random() - 0.5) * 0.24,
+      vy: (Math.random() - 0.5) * 0.2,
+      r: 0.65 + Math.random() * 0.9,
       phase: Math.random() * Math.PI * 2,
-      depth: 0.4 + Math.random() * 0.9,
+      depth: 0.35 + Math.random() * 0.95,
       color: starPalette[i % starPalette.length],
     }));
+
+    window.addEventListener('resize', resize, { passive: true });
 
     const meteors: Meteor[] = [];
     const pointer = { x: -9999, y: -9999, active: false };
@@ -76,7 +74,7 @@ export const InteractiveCosmicStarfield: React.FC = () => {
       pointer.y = e.clientY;
       pointer.active = true;
     };
-    const onPointerLeave = () => {
+    const onMouseLeave = () => {
       pointer.active = false;
     };
     const onScroll = () => {
@@ -84,33 +82,43 @@ export const InteractiveCosmicStarfield: React.FC = () => {
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onMouseLeave);
     window.addEventListener('scroll', onScroll, { passive: true });
 
+    let connectRadius = width < 640 ? 155 : 225;
+    let pairRadius = width < 640 ? 115 : 165;
+    const onResizeRadii = () => {
+      connectRadius = width < 640 ? 155 : 225;
+      pairRadius = width < 640 ? 115 : 165;
+    };
+    window.addEventListener('resize', onResizeRadii, { passive: true });
     let lastMeteorAt = performance.now();
     let rafId = 0;
 
     const loop = (now: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
-      // Spawn periodic shooting meteor
-      if (now - lastMeteorAt > 3600 + Math.random() * 2600) {
+      if (now - lastMeteorAt > 4200 + Math.random() * 2800) {
         lastMeteorAt = now;
         const fromLeft = Math.random() > 0.35;
         meteors.push({
           x: fromLeft ? Math.random() * width * 0.65 : width * 0.45 + Math.random() * width * 0.5,
           y: Math.random() * height * 0.35,
-          vx: (fromLeft ? 1 : -1) * (8 + Math.random() * 5),
-          vy: 4 + Math.random() * 3.5,
-          len: 85 + Math.random() * 65,
-          alpha: 0.95,
+          vx: (fromLeft ? 1 : -1) * (8 + Math.random() * 4),
+          vy: 4 + Math.random() * 3,
+          len: 80 + Math.random() * 55,
+          alpha: 0.9,
           color: Math.random() > 0.5 ? '#38bdf8' : '#c084fc',
         });
       }
 
-      // Draw & update stars + interactive cursor constellations
-      const t = now * 0.0015;
-      const nearby: { sx: number; sy: number; dist: number }[] = [];
+      const t = now * 0.0018;
+      const nearby: { sx: number; sy: number; dist: number; color: string }[] = [];
 
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
@@ -121,37 +129,57 @@ export const InteractiveCosmicStarfield: React.FC = () => {
         if (s.y < -20) s.y = height + 20;
         if (s.y > height + 20) s.y = -20;
 
-        // Parallax Y offset from scroll
-        const sy = ((s.y - scrollY * 0.08 * s.depth) % height + height) % height;
-        const sx = s.x;
-
-        const twinkle = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
-        ctx.save();
-        ctx.globalAlpha = twinkle * 0.85;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        let sy = ((s.y - scrollY * 0.08 * s.depth) % height + height) % height;
+        let sx = s.x;
+        let isLinked = false;
+        let linkStrength = 0;
 
         if (pointer.active) {
-          const dx = sx - pointer.x;
-          const dy = sy - pointer.y;
+          const dx = pointer.x - sx;
+          const dy = pointer.y - sy;
           const dist = Math.hypot(dx, dy);
-          if (dist < 155) {
-            nearby.push({ sx, sy, dist });
+          if (dist < connectRadius) {
+            isLinked = true;
+            linkStrength = 1 - dist / connectRadius;
+            // Smooth magnetic pull so stars gently stick toward the cursor web
+            const pull = linkStrength * 0.18;
+            sx += dx * pull;
+            sy += dy * pull;
+            nearby.push({ sx, sy, dist, color: s.color });
           }
         }
-      }
 
-      // Draw luminous constellation lines around cursor
+        const twinkle = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(t * 2.1 + s.phase));
+        const isLitAccent = i % 3 === 0;
+        const drawR = isLinked ? s.r + linkStrength * 0.35 : s.r;
+
+        // Delicate luminous spark glow on lit background dots and linked stars
+        if (isLinked || isLitAccent) {
+          const glowAlpha = isLinked
+            ? 0.22 + linkStrength * 0.4
+            : twinkle * 0.26;
+          const glowRadius = isLinked ? drawR * 3.4 : drawR * 2.9;
+          ctx.globalAlpha = glowAlpha;
+          ctx.fillStyle = isLinked ? '#67e8f9' : s.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = isLinked ? 1 : 0.45 + twinkle * 0.55;
+        ctx.fillStyle = isLinked || (isLitAccent && twinkle > 0.78) ? '#ffffff' : s.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, drawR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
       if (pointer.active && nearby.length > 0) {
-        ctx.save();
         for (let i = 0; i < nearby.length; i++) {
           const a = nearby[i];
-          const opacity = (1 - a.dist / 155) * 0.45;
-          ctx.strokeStyle = `rgba(56, 189, 248, ${opacity})`;
-          ctx.lineWidth = 0.9;
+          const strength = 1 - a.dist / connectRadius;
+          ctx.strokeStyle = `rgba(103, 232, 249, ${0.18 + strength * 0.7})`;
+          ctx.lineWidth = 0.7 + strength * 0.85;
           ctx.beginPath();
           ctx.moveTo(pointer.x, pointer.y);
           ctx.lineTo(a.sx, a.sy);
@@ -160,8 +188,10 @@ export const InteractiveCosmicStarfield: React.FC = () => {
           for (let j = i + 1; j < nearby.length; j++) {
             const b = nearby[j];
             const pairDist = Math.hypot(a.sx - b.sx, a.sy - b.sy);
-            if (pairDist < 120) {
-              ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - pairDist / 120) * 0.34})`;
+            if (pairDist < pairRadius) {
+              const pairStrength = 1 - pairDist / pairRadius;
+              ctx.strokeStyle = `rgba(192, 132, 252, ${0.14 + pairStrength * 0.52})`;
+              ctx.lineWidth = 0.6 + pairStrength * 0.55;
               ctx.beginPath();
               ctx.moveTo(a.sx, a.sy);
               ctx.lineTo(b.sx, b.sy);
@@ -169,15 +199,13 @@ export const InteractiveCosmicStarfield: React.FC = () => {
             }
           }
         }
-        ctx.restore();
       }
 
-      // Draw & update shooting meteors
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
         m.x += m.vx;
         m.y += m.vy;
-        m.alpha -= 0.018;
+        m.alpha -= 0.02;
         if (m.alpha <= 0) {
           meteors.splice(i, 1);
           continue;
@@ -187,12 +215,16 @@ export const InteractiveCosmicStarfield: React.FC = () => {
         const tailY = m.y - (m.vy / norm) * m.len;
         const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
         grad.addColorStop(0, `rgba(255, 255, 255, ${m.alpha})`);
-        grad.addColorStop(0.35, m.color === '#38bdf8' ? `rgba(56, 189, 248, ${m.alpha * 0.7})` : `rgba(192, 132, 252, ${m.alpha * 0.7})`);
+        grad.addColorStop(
+          0.35,
+          m.color === '#38bdf8'
+            ? `rgba(56, 189, 248, ${m.alpha * 0.65})`
+            : `rgba(192, 132, 252, ${m.alpha * 0.65})`
+        );
         grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
 
-        ctx.save();
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(m.x, m.y);
@@ -201,22 +233,30 @@ export const InteractiveCosmicStarfield: React.FC = () => {
 
         ctx.fillStyle = `rgba(255,255,255,${m.alpha})`;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, 2.2, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, 2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       }
 
       rafId = requestAnimationFrame(loop);
     };
 
+    const onVisibility = () => {
+      if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     rafId = requestAnimationFrame(loop);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', onResizeRadii);
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerleave', onPointerLeave);
+      document.documentElement.removeEventListener('mouseleave', onMouseLeave);
       window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
@@ -224,234 +264,63 @@ export const InteractiveCosmicStarfield: React.FC = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0"
+      className="pointer-events-none fixed inset-0 w-full h-full z-[1]"
     />
   );
 };
 
 /* ============================================================================
-   2. MAGIC CURSOR AURA, STARDUST TRAIL & COSMIC CLICK SHOCKWAVES
+   2. DESKTOP SUBTLE AMBIENT CURSOR GLOW
+   Uses the native OS cursor for 0ms latency and exact click accuracy on PC.
    ============================================================================ */
-interface StarSpark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  alpha: number;
-  decay: number;
-  color: string;
-  rotation: number;
-  spin: number;
-}
-
-interface ClickShockwave {
-  x: number;
-  y: number;
-  radius: number;
-  maxRadius: number;
-  alpha: number;
-  color: string;
-}
-
-const SPARK_COLORS = ['#38bdf8', '#c084fc', '#e879f9', '#7dd3fc', '#ffffff'];
-
 export const MagicCursorTrail: React.FC = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (typeof window === 'undefined') return;
+    const isDesktopPointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+    if (!isDesktopPointer) return;
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const sparks: StarSpark[] = [];
-    const shockwaves: ClickShockwave[] = [];
-    const target = { x: width * 0.5, y: height * 0.35, active: false };
-    const smooth = { x: width * 0.5, y: height * 0.35 };
-    let lastEmit = 0;
-
-    const spawnSpark = (x: number, y: number, speedScale = 1) => {
-      if (sparks.length > 110) sparks.shift();
-      sparks.push({
-        x: x + (Math.random() - 0.5) * 14,
-        y: y + (Math.random() - 0.5) * 14,
-        vx: (Math.random() - 0.5) * 1.6 * speedScale,
-        vy: (Math.random() - 0.7) * 1.6 * speedScale,
-        size: 2.5 + Math.random() * 4.5,
-        alpha: 0.95,
-        decay: 0.02 + Math.random() * 0.02,
-        color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
-        rotation: Math.random() * Math.PI,
-        spin: (Math.random() - 0.5) * 0.14,
-      });
-    };
+    let visible = false;
 
     const onPointerMove = (e: PointerEvent) => {
-      target.x = e.clientX;
-      target.y = e.clientY;
-      target.active = true;
-      const now = performance.now();
-      if (now - lastEmit > 20) {
-        spawnSpark(e.clientX, e.clientY, 1);
-        if (Math.random() > 0.42) spawnSpark(e.clientX, e.clientY, 1.3);
-        lastEmit = now;
+      if (e.pointerType === 'touch') return;
+      if (glowRef.current) {
+        glowRef.current.style.transform = `translate3d(${e.clientX - 130}px, ${e.clientY - 130}px, 0)`;
+        if (!visible) {
+          visible = true;
+          glowRef.current.style.opacity = '1';
+        }
       }
     };
 
-    const onPointerDown = (e: PointerEvent) => {
-      for (let i = 0; i < 16; i++) {
-        spawnSpark(e.clientX, e.clientY, 2.5);
-      }
-      shockwaves.push({
-        x: e.clientX,
-        y: e.clientY,
-        radius: 6,
-        maxRadius: 96,
-        alpha: 0.85,
-        color: '#38bdf8',
-      });
-      shockwaves.push({
-        x: e.clientX,
-        y: e.clientY,
-        radius: 2,
-        maxRadius: 68,
-        alpha: 0.75,
-        color: '#c084fc',
-      });
+    const onHide = () => {
+      visible = false;
+      if (glowRef.current) glowRef.current.style.opacity = '0';
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-
-    let rafId = 0;
-
-    const drawFourPointStar = (
-      x: number,
-      y: number,
-      r: number,
-      rot: number,
-      color: string,
-      alpha: number
-    ) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.globalAlpha = Math.max(0, alpha);
-      ctx.fillStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      const inner = r * 0.28;
-      for (let i = 0; i < 4; i++) {
-        const angle = (i * Math.PI) / 2;
-        ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
-        ctx.lineTo(
-          Math.cos(angle + Math.PI / 4) * inner,
-          Math.sin(angle + Math.PI / 4) * inner
-        );
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const loop = () => {
-      smooth.x += (target.x - smooth.x) * 0.16;
-      smooth.y += (target.y - smooth.y) * 0.16;
-
-      if (glowRef.current) {
-        glowRef.current.style.transform = `translate3d(${smooth.x - 190}px, ${smooth.y - 190}px, 0)`;
-        glowRef.current.style.opacity = target.active ? '1' : '0';
-      }
-
-      ctx.clearRect(0, 0, width, height);
-
-      // Click cosmic shockwave ripples
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const w = shockwaves[i];
-        w.radius += (w.maxRadius - w.radius) * 0.14;
-        w.alpha -= 0.032;
-        if (w.alpha <= 0) {
-          shockwaves.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, w.alpha);
-        ctx.strokeStyle = w.color;
-        ctx.shadowColor = w.color;
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vy -= 0.015;
-        s.rotation += s.spin;
-        s.alpha -= s.decay;
-        if (s.alpha <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        drawFourPointStar(s.x, s.y, s.size, s.rotation, s.color, s.alpha);
-      }
-
-      rafId = requestAnimationFrame(loop);
-    };
-
-    rafId = requestAnimationFrame(loop);
+    document.documentElement.addEventListener('mouseleave', onHide);
+    window.addEventListener('blur', onHide);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerdown', onPointerDown);
+      document.documentElement.removeEventListener('mouseleave', onHide);
+      window.removeEventListener('blur', onHide);
     };
   }, []);
 
   return (
-    <>
-      <div
-        ref={glowRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 w-[380px] h-[380px] rounded-full z-20 opacity-0 transition-opacity duration-300"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(168,85,247,0.12) 35%, rgba(59,130,246,0.04) 60%, transparent 72%)',
-        }}
-      />
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-30"
-      />
-    </>
+    <div
+      ref={glowRef}
+      dir="ltr"
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 left-0 w-[260px] h-[260px] rounded-full z-20 opacity-0 transition-opacity duration-200"
+      style={{
+        background:
+          'radial-gradient(circle, rgba(56,189,248,0.14) 0%, rgba(139,92,246,0.08) 40%, transparent 70%)',
+      }}
+    />
   );
 };
 
@@ -459,24 +328,35 @@ export const MagicCursorTrail: React.FC = () => {
    3. COSMIC TOP LASER SCROLL PROGRESS BEAM
    ============================================================================ */
 export const ScrollProgressBeam: React.FC = () => {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let ticking = false;
+
     const update = () => {
+      ticking = false;
+      const bar = barRef.current;
+      if (!bar) return;
       const doc = document.documentElement;
       const scrollable = doc.scrollHeight - window.innerHeight;
-      if (scrollable <= 0) {
-        setProgress(0);
-        return;
-      }
-      setProgress(Math.min(1, Math.max(0, window.scrollY / scrollable)));
+      const progress =
+        scrollable <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / scrollable));
+      bar.style.transform = `scaleX(${progress})`;
     };
+
+    const schedule = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, []);
 
@@ -486,10 +366,9 @@ export const ScrollProgressBeam: React.FC = () => {
       className="fixed top-0 inset-x-0 h-[2.5px] z-50 pointer-events-none bg-transparent"
     >
       <div
-        style={{
-          transform: `scaleX(${progress})`,
-        }}
-        className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r from-violet-500 via-cyan-400 to-fuchsia-400 shadow-[0_0_14px_rgba(56,189,248,0.85)] transition-transform duration-75 ease-out"
+        ref={barRef}
+        style={{ transform: 'scaleX(0)' }}
+        className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r from-violet-500 via-cyan-400 to-fuchsia-400 will-change-transform"
       />
     </div>
   );
@@ -984,24 +863,27 @@ export const CinematicIntroSplash: React.FC<{
   const [stage, setStage] = useState<'split' | 'merged'>('split');
   const [fadingOut, setFadingOut] = useState(false);
 
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      onComplete();
+      onCompleteRef.current();
       return;
     }
 
     const mergeTimer = window.setTimeout(() => setStage('merged'), 920);
     const fadeTimer = window.setTimeout(() => setFadingOut(true), 2350);
-    const doneTimer = window.setTimeout(() => onComplete(), 2850);
+    const doneTimer = window.setTimeout(() => onCompleteRef.current(), 2850);
     return () => {
       clearTimeout(mergeTimer);
       clearTimeout(fadeTimer);
       clearTimeout(doneTimer);
     };
-  }, [onComplete]);
+  }, []);
 
   const isSplit = stage === 'split';
   const isMerged = stage === 'merged';
@@ -1017,19 +899,27 @@ export const CinematicIntroSplash: React.FC<{
         fadingOut ? 'opacity-0 scale-110 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
-      {/* Film-studio ambient nebulae */}
+      {/* Ambient nebulae */}
       <div
         aria-hidden="true"
-        className="absolute w-[460px] h-[460px] rounded-full bg-violet-600/28 blur-[140px]"
+        className="absolute w-[540px] h-[540px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(124, 58, 237, 0.34) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 72%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="absolute w-[380px] h-[380px] rounded-full bg-cyan-500/22 blur-[120px]"
+        className="absolute w-[440px] h-[440px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(6, 182, 212, 0.24) 0%, rgba(6, 182, 212, 0.05) 45%, transparent 72%)',
+        }}
       />
       {/* Diagonal cinema light flare sweep */}
       <div
         aria-hidden="true"
-        className="animate-intro-sweep absolute inset-y-0 w-44 bg-gradient-to-r from-transparent via-cyan-300/20 to-transparent blur-xl pointer-events-none"
+        className="animate-intro-sweep absolute inset-y-0 w-44 bg-gradient-to-r from-transparent via-cyan-300/20 to-transparent pointer-events-none"
       />
 
       {/* Gyroscopic Rings + Brain (Left) & Globe (Right) Splitting & Fusing */}
@@ -1231,7 +1121,7 @@ export const Magic3DCard: React.FC<Magic3DCardProps> = ({
     active: false,
   });
 
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -1253,8 +1143,8 @@ export const Magic3DCard: React.FC<Magic3DCardProps> = ({
   return (
     <div
       ref={cardRef}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
       onClick={onClick}
       style={{
         transform: `perspective(850px) rotateX(${state.rx}deg) rotateY(${state.ry}deg) translateY(${

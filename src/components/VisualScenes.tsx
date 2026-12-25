@@ -89,15 +89,81 @@ export const BrandLockup: React.FC<{
 };
 
 export const CosmicAmbientWaves: React.FC = () => {
+  const parallaxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = 0;
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.06;
+      currentY += (targetY - currentY) * 0.06;
+      if (parallaxRef.current) {
+        parallaxRef.current.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
+      }
+      if (Math.abs(targetX - currentX) > 0.08 || Math.abs(targetY - currentY) > 0.08) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const nx = (e.clientX / (window.innerWidth || 1)) * 2 - 1;
+      const ny = (e.clientY / (window.innerHeight || 1)) * 2 - 1;
+      targetX = -nx * 24;
+      targetY = -ny * 18;
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 overflow-hidden z-0"
     >
-      <div className="absolute inset-0 dd-particle-grid opacity-55" />
-      <div className="absolute -top-40 left-[10%] w-[640px] h-[440px] rounded-full bg-violet-700/22 blur-[145px]" />
-      <div className="absolute top-12 right-[5%] w-[560px] h-[440px] rounded-full bg-blue-600/22 blur-[145px]" />
-      <div className="absolute bottom-[-120px] left-1/3 w-[680px] h-[340px] rounded-full bg-cyan-500/12 blur-[150px]" />
+      {/* Receding 3D cyber-horizon grid floor */}
+      <div className="absolute inset-x-[-20%] bottom-[-18%] h-[62%] overflow-hidden opacity-55">
+        <div className="w-full h-[180%] dd-3d-horizon-grid" />
+      </div>
+
+      {/* Subtle dot-matrix depth plane */}
+      <div className="absolute inset-0 dd-particle-grid opacity-50" />
+
+      {/* Mouse-reactive 3D drifting nebula parallax layer */}
+      <div ref={parallaxRef} className="absolute inset-[-4%] will-change-transform">
+        <div
+          className="animate-nebula-a absolute -top-36 left-[4%] w-[680px] h-[480px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(124, 58, 237, 0.34) 0%, rgba(109, 40, 217, 0.12) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          className="animate-nebula-b absolute top-10 right-[0%] w-[620px] h-[480px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(37, 99, 235, 0.32) 0%, rgba(56, 189, 248, 0.1) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          className="animate-nebula-c absolute bottom-[-120px] left-[22%] w-[740px] h-[380px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(6, 182, 212, 0.22) 0%, rgba(168, 85, 247, 0.08) 45%, transparent 72%)',
+          }}
+        />
+      </div>
 
       {/* Cinematic perimeter depth shadow */}
       <div className="absolute inset-0 dd-cinema-vignette" />
@@ -105,17 +171,17 @@ export const CosmicAmbientWaves: React.FC = () => {
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
-        className="absolute inset-0 w-full h-full opacity-55"
+        className="absolute inset-0 w-full h-full opacity-65"
       >
         <defs>
           <linearGradient id="waveGlowL" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#a855f7" stopOpacity="0.65" />
-            <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.5" />
+            <stop offset="0%" stopColor="#a855f7" stopOpacity="0.7" />
+            <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.58" />
             <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="waveGlowR" x1="100%" y1="0%" x2="0%" y2="0%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.65" />
-            <stop offset="50%" stopColor="#8b5cf6" stopOpacity="0.45" />
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.7" />
+            <stop offset="50%" stopColor="#8b5cf6" stopOpacity="0.52" />
             <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -123,26 +189,29 @@ export const CosmicAmbientWaves: React.FC = () => {
           d="M-60 440 Q260 390 540 480 T1480 430"
           fill="none"
           stroke="url(#waveGlowL)"
-          strokeWidth="1.6"
+          strokeWidth="1.8"
+          strokeDasharray="18 12"
+          className="animate-wave-dash"
         />
         <path
           d="M-60 465 Q300 420 620 495 T1480 460"
           fill="none"
           stroke="url(#waveGlowR)"
-          strokeWidth="1.1"
-          strokeDasharray="3 5"
+          strokeWidth="1.3"
+          strokeDasharray="6 10"
+          className="animate-wave-dash"
         />
         <path
           d="M-40 840 Q320 710 680 860"
           fill="none"
           stroke="url(#waveGlowL)"
-          strokeWidth="2.2"
+          strokeWidth="2.4"
         />
         <path
           d="M1480 830 Q1120 700 760 865"
           fill="none"
           stroke="url(#waveGlowR)"
-          strokeWidth="2.2"
+          strokeWidth="2.4"
         />
       </svg>
     </div>
@@ -396,15 +465,15 @@ export const HeroVisualShowcase: React.FC<{
   });
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
     let rafId = 0;
+    let isVisible = true;
     const start = performance.now();
 
     const tick = (now: number) => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const t = (now - start) * 0.001;
       const m = motionRef.current;
 
@@ -444,7 +513,6 @@ export const HeroVisualShowcase: React.FC<{
       }
 
       if (phoneRef.current) {
-        // Independent counter-parallax in Z-depth so phone visibly glides across the laptop in 3D
         const px = m.smoothNx * 14;
         const py = m.smoothNy * 8;
         const pRy = -m.smoothNx * 6;
@@ -472,8 +540,35 @@ export const HeroVisualShowcase: React.FC<{
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (stageRef.current && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0]?.isIntersecting);
+          if (isVisible) startLoop();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(stageRef.current);
+    }
+
+    const onVisibility = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    startLoop();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   const updatePointerCoords = (clientX: number, clientY: number) => {
@@ -573,8 +668,8 @@ export const HeroVisualShowcase: React.FC<{
             }`}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#030718] via-[#050d2e]/45 to-[#030718]/75" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#030718] via-transparent to-[#030718]/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030718]/55 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#030718]/55 via-transparent to-[#030718]/25" />
       </div>
 
       {/* Real-time 3D WebGL Hologram Core & Swirling Particle Field */}
@@ -919,6 +1014,8 @@ export const SectorCardVisual: React.FC<{
         <img
           src={BOUTIQUE_PHOTO_SRC}
           alt="Commerces à Dakhla"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -928,6 +1025,8 @@ export const SectorCardVisual: React.FC<{
         <img
           src={HOTEL_RIAD_SRC}
           alt="Hôtels et Riads à Dakhla"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -937,6 +1036,8 @@ export const SectorCardVisual: React.FC<{
         <img
           src={CARS_4X4_SRC}
           alt="Location de Voitures à Dakhla"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -946,6 +1047,8 @@ export const SectorCardVisual: React.FC<{
         <img
           src={OYSTER_PHOTO_SRC}
           alt="E-commerce à Dakhla"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -1002,6 +1105,8 @@ export const PortfolioVisualPreview: React.FC<{
         <img
           src={BOUTIQUE_PHOTO_SRC}
           alt={title}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -1018,6 +1123,8 @@ export const PortfolioVisualPreview: React.FC<{
           <img
             src={DAKHLA_BAY_SIGN_SRC}
             alt={title}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />

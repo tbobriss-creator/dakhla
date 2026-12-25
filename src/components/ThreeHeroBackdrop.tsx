@@ -23,21 +23,19 @@ export const ThreeHeroBackdrop: React.FC<{
     const container = mountRef.current;
     if (!container) return;
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
     const isSoftwareGl = (() => {
       try {
-        const gl = document.createElement('canvas').getContext('webgl2');
-        if (!gl) return true;
+        const testCanvas = document.createElement('canvas');
+        const gl =
+          testCanvas.getContext('webgl2') ||
+          testCanvas.getContext('webgl');
+        if (!gl) return false;
         const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param));
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+        if (!ext) return false;
+        const gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+        return /SwiftShader|llvmpipe|softpipe/i.test(gpu);
       } catch {
-        return true;
+        return false;
       }
     })();
 
@@ -48,27 +46,38 @@ export const ThreeHeroBackdrop: React.FC<{
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0.15, 7.2);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
-    renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
-    );
-    renderer.setSize(width, height);
-    renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
+    let renderer: THREE.WebGLRenderer;
+    let envRT: THREE.WebGLRenderTarget | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+      );
+      renderer.setSize(width, height);
+      renderer.setClearColor(0x000000, 0);
+      container.appendChild(renderer.domElement);
+    } catch {
+      return;
+    }
 
-    // Studio environment reflections
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envScene = new RoomEnvironment();
-    const envRT = pmremGenerator.fromScene(envScene, 0.04);
-    scene.environment = envRT.texture;
-    pmremGenerator.dispose();
+    // Studio environment reflections (non-fatal if unsupported on a GPU/driver)
+    try {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const envScene = new RoomEnvironment();
+      envRT = pmremGenerator.fromScene(envScene, 0.04);
+      scene.environment = envRT.texture;
+      envScene.dispose();
+      pmremGenerator.dispose();
+    } catch {
+      envRT = null;
+    }
 
     // Warm/cool studio rig + dynamic orbiting lights
     const hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x3b0764, 0.95);
@@ -311,7 +320,11 @@ export const ThreeHeroBackdrop: React.FC<{
     coreGroup.add(instancedParticles);
 
     if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
+      try {
+        renderer.compile(scene, camera);
+      } catch {
+        // Non-fatal pre-compile failure; shaders will compile on first draw
+      }
     }
 
     const handleResize = () => {
@@ -323,6 +336,9 @@ export const ThreeHeroBackdrop: React.FC<{
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     const clock = new THREE.Clock();
     let frameId = 0;
@@ -357,8 +373,8 @@ export const ThreeHeroBackdrop: React.FC<{
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      if (!prefersReduced) {
-        // Measure pointer speed to inject kinetic energy boost
+      // Measure pointer speed to inject kinetic energy boost
+      {
         const dx = pointerRef.current.x - prevPx;
         const dy = pointerRef.current.y - prevPy;
         prevPx = pointerRef.current.x;
@@ -454,7 +470,6 @@ export const ThreeHeroBackdrop: React.FC<{
 
       renderer.render(scene, camera);
 
-      if (prefersReduced) return;
       if (isSoftwareGl) {
         afterDraw(tick);
       } else {
@@ -469,6 +484,7 @@ export const ThreeHeroBackdrop: React.FC<{
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
       innerGeo.dispose();
       innerMat.dispose();
       auraGeo.dispose();
@@ -487,7 +503,7 @@ export const ThreeHeroBackdrop: React.FC<{
       satMat.dispose();
       pGeo.dispose();
       pMat.dispose();
-      envRT.dispose();
+      envRT?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

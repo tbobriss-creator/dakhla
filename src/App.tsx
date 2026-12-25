@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Lang,
   PageId,
@@ -42,14 +42,28 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const handleIntroComplete = useCallback(() => setShowIntro(false), []);
 
   const content = CONTENT_BY_LANG[lang];
   const isRtl = lang === 'ar';
+
+  const isFirstPageView = useRef(true);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
   }, [lang, isRtl]);
+
+  useEffect(() => {
+    if (isFirstPageView.current) {
+      isFirstPageView.current = false;
+      return;
+    }
+    const fbq = (window as Window & { fbq?: (...args: unknown[]) => void }).fbq;
+    if (typeof fbq === 'function') {
+      fbq('track', 'PageView');
+    }
+  }, [activePage]);
 
   const handleNavigate = (
     page: PageId,
@@ -72,7 +86,7 @@ export default function App() {
       dir={isRtl ? 'rtl' : 'ltr'}
       className="min-h-screen flex flex-col dd-cosmic-bg text-white relative overflow-x-hidden"
     >
-      {showIntro && <CinematicIntroSplash onComplete={() => setShowIntro(false)} />}
+      {showIntro && <CinematicIntroSplash onComplete={handleIntroComplete} />}
       <ScrollProgressBeam />
       <CosmicAmbientWaves />
       <InteractiveCosmicStarfield />

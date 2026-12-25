@@ -92,10 +92,10 @@ export const HomeView: React.FC<{
               <div className="space-y-2">
                 <h1
                   dir="ltr"
-                  className="font-display font-extrabold text-4xl sm:text-5xl xl:text-[56px] leading-[1.06] tracking-tight text-white rtl:text-right dd-cinema-text-shadow"
+                  className="font-display font-extrabold text-4xl sm:text-5xl xl:text-[56px] leading-[1.06] tracking-tight text-white rtl:text-right dd-hero-title-live"
                 >
-                  {home.heroBrand1}{' '}
-                  <span className="text-dd-gradient">{home.heroBrand2}</span>
+                  <span className="dd-brand-word-dakhla">{home.heroBrand1}</span>{' '}
+                  <span className="dd-brand-word-digital">{home.heroBrand2}</span>
                 </h1>
                 <p className="font-display font-bold text-2xl sm:text-3xl xl:text-[34px] leading-tight text-white text-balance min-h-[1.3em] dd-cinema-text-shadow">
                   <MagicTypewriter
@@ -536,8 +536,9 @@ export const AboutView: React.FC<{
           <h1 className="font-display font-extrabold text-4xl sm:text-5xl text-white leading-tight">
             {aboutPage.titlePre}
             <br />
-            <span dir="ltr" className="inline-block">
-              DAKHLA <span className="text-dd-gradient">DIGITAL</span>
+            <span dir="ltr" className="dd-hero-title-live">
+              <span className="dd-brand-word-dakhla">DAKHLA</span>{' '}
+              <span className="dd-brand-word-digital">DIGITAL</span>
             </span>
           </h1>
           <p className="font-display font-semibold text-xl sm:text-2xl text-slate-100 max-w-xl">
